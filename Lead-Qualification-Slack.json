@@ -1,0 +1,355 @@
+{
+  "name": "Lead-Qualification-Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-qualification",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "2341972a-70a4-40af-b438-ebb47eb7691e",
+      "name": "Webhook",
+      "webhookId": "51251b1b-c58e-432f-821b-7e2923e82c0b"
+    },
+    {
+      "parameters": {
+        "jsCode": "const required = ['full_name','email','budget','interest_level'];\nconst lead = $json;\nconst missing = required.filter(k => !lead[k]);\nif(missing.length > 0) throw new Error('Missing: ' + missing.join(', '));\n\nlet score = 0;\nif (lead.budget > 5000 && lead.interest_level === \"High\") score = 3; // Hot\nelse if (lead.budget > 2000 || lead.interest_level === \"Medium\") score = 2; // Warm\nelse score = 1; // Cold\n\nlet lead_score = (score === 3) ? \"Hot\" : (score === 2) ? \"Warm\" : \"Cold\";\n\nreturn [{\n  ...lead,\n  lead_score,\n  processed_at: new Date().toISOString()\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        0
+      ],
+      "id": "2180e49c-9a31-4e12-b032-05d38c54e7cf",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appFvpF7YE1zhaZQp",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://airtable.com/appFvpF7YE1zhaZQp"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblRGPqKg5BTGXofI",
+          "mode": "list",
+          "cachedResultName": "Qualified Leads",
+          "cachedResultUrl": "https://airtable.com/appFvpF7YE1zhaZQp/tblRGPqKg5BTGXofI"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead Score": "={{$json.phone}}",
+            "Full Name": "{{$json.full_name}}",
+            "Email": "{{$json.email}}",
+            "Phone": "{{$json.phone}}",
+            "Company Name": "{{$json.Company Name}}",
+            "Interest Level": "{{$json.Interest Level}}",
+            "Status": "{{$json.Status}}",
+            "Leads": "{{$json.Leads}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Leads",
+              "displayName": "Leads",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Interest Level",
+              "displayName": "Interest Level",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Processed date",
+              "displayName": "Processed date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "7cb23f89-6ad1-423c-96f9-82a21cf2076c",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ALUF4eUdaGV14EaG",
+          "name": "Airtable Personal Access Token account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "add0b5c2-a953-4e66-a89e-e95756b97fb6",
+              "leftValue": "\t{{{$json[\"Lead Score\"]}}}",
+              "rightValue": "Hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        0
+      ],
+      "id": "db3f51de-341f-463d-872c-463358a7e38a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C098D780B52",
+          "mode": "list",
+          "cachedResultName": "all-n8n"
+        },
+        "message": "=New Hot Lead: {{$json[\"Aniie Ramos\"]}}, Budget £{{$json[\"70000\"]}}, Interest: {{$json[\"High\"]}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1184,
+        -96
+      ],
+      "id": "dc63ab85-9c62-4dea-bd23-275405b7014d",
+      "name": "Send message and wait for response",
+      "webhookId": "6dae3e5d-97f7-47f0-af59-7d17be23ea6c",
+      "credentials": {
+        "slackApi": {
+          "id": "iPwzK4LABUfmojNL",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        0
+      ],
+      "id": "17b9c975-a7a4-4a33-9947-6d94ee6e9ddb",
+      "name": "Wait",
+      "webhookId": "a9da72fc-441d-4c55-903c-ea0e6816ace7"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "full_name": "Emily Richards",
+          "email": "emily.richards@bigtechco.com",
+          "phone": "+353871234567",
+          "company_size": "51-200",
+          "budget": 12000,
+          "interest_level": "High"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e093799e-8a74-42da-a6a7-55b04c6de4b9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b23541b971e080d9bace6d5d0190f690cb9d19126f50d28ff6de71a1200d9081"
+  },
+  "id": "2C5JP8qPMesG5G7z",
+  "tags": []
+}
